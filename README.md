@@ -71,6 +71,10 @@ Copy `ansible/vars.yml.example` into `vars.yml` and set your personal values:
   Extra writable roots for the sandboxes of Codex (`writable_roots`), Claude Code (`sandbox.filesystem.allowWrite`), and Antigravity (`write_file(...)` rules in `~/.gemini/antigravity-cli/settings.json`). Default: `[]`.
 - `ai_assistants_sandbox_allowed_hosts`
   Hosts allowed outbound network access in the Claude Code sandbox (`sandbox.network.allowedDomains`) and Antigravity terminal sandbox (`read_url(...)` rules in `~/.gemini/antigravity-cli/settings.json`). Default to hosts needed by the agent skills.
+- `antigravity_sandbox_denied_paths`
+  Paths permanently denied to Antigravity's file tools via `permissions.deny` `read_file(...)` rules (which implicitly also deny writes) in `~/.gemini/antigravity-cli/settings.json`. Defaults to `/mnt`, `/run/WSL`, `/tmp/.X11-unix`, `~/.ssh`, `~/.gnupg`, and `~/.config/gh/hosts.yml` to block Windows mounts, cross-distro WSL mounts/sockets, WSL interop sockets, and host credentials.
+- `antigravity_sandbox_denied_commands`
+  Commands permanently denied to Antigravity across all execution modes via `permissions.deny` `command(...)` rules. Defaults to `wsl`, `wsl.exe`, `cmd.exe`, `powershell.exe`, and `pwsh.exe`.
 - `ai_assistants_mcps`
   MCP servers enabled globally in Claude Code, Codex, OpenCode, and Antigravity. Supported values are `context7` and `grep`. Default: `[context7, grep]`. Removing a value removes that managed MCP from all four assistants without affecting user-managed MCP servers.
 - OpenCode is launched through a managed `nono.sh` sandbox profile by
@@ -211,8 +215,9 @@ Code reports the state of its managed sandbox (from `claude_sandbox_enabled`,
 `ai_assistants_sandbox_allowed_hosts`), Codex reports the limits of its
 always-on native sandbox, OpenCode summarizes the managed `nono.sh`
 sandbox, and Antigravity reports its managed terminal sandbox settings
-(`antigravity_sandbox_enabled`, `ai_assistants_sandbox_writable_roots`, and
-`ai_assistants_sandbox_allowed_hosts`).
+(`antigravity_sandbox_enabled`, `ai_assistants_sandbox_writable_roots`,
+`ai_assistants_sandbox_allowed_hosts`, `antigravity_sandbox_denied_paths`, and
+`antigravity_sandbox_denied_commands`).
 
 The AI assistants playbook creates `global-agent-context.local.md` when it is
 absent. Add personal agent instructions there and rerun the playbook to append

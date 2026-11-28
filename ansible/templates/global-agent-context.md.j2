@@ -178,15 +178,18 @@ inside the current repository is unaffected.
   dev-setup repository.
 {% endif %}
 {% if context_assistant == 'antigravity' %}
+{% set antigravity_denied_paths = antigravity_sandbox_denied_paths | default([]) %}
+{% set antigravity_denied_commands = antigravity_sandbox_denied_commands | default([]) %}
 {% if antigravity_sandbox_enabled %}
 
 ## Antigravity Sandbox
 
 - The managed Antigravity terminal sandbox is enabled
   (`antigravity_sandbox_enabled`, `enableTerminalSandbox: true`,
-  `toolPermission: "proceed-in-sandbox"`): terminal commands run inside
-  Antigravity's OS-level container (`nsjail` on Linux) with writes confined to
-  the workspace, temporary directories, and build caches.
+  `toolPermission: "proceed-in-sandbox"`, `allowNonWorkspaceAccess: false`):
+  terminal commands run inside Antigravity's OS-level container (`nsjail` on
+  Linux) with writes confined to the workspace, temporary directories, and
+  build caches.
 {% if writable_roots | length %}
 - Extra writable roots are permitted via managed `write_file(...)` rules
   ({{ writable_roots | join(', ') }}).
@@ -212,5 +215,16 @@ inside the current repository is unaffected.
 - The managed Antigravity terminal sandbox is disabled
   (`antigravity_sandbox_enabled: false`, `enableTerminalSandbox: false`,
   `toolPermission: "request-review"`).
+{% endif %}
+{% if antigravity_denied_paths | length %}
+- Access to Windows mounts, cross-distro WSL mounts, WSL interop sockets, and
+  host credentials is permanently denied across all modes via managed
+  `permissions.deny` `read_file(...)` rules (which also deny writes):
+  {{ antigravity_denied_paths | join(', ') }}.
+{% endif %}
+{% if antigravity_denied_commands | length %}
+- Windows and cross-distro WSL launchers are permanently denied across all
+  modes via managed `permissions.deny` `command(...)` rules:
+  {{ antigravity_denied_commands | join(', ') }}.
 {% endif %}
 {% endif %}

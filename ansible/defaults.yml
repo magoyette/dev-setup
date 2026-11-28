@@ -2,7 +2,7 @@
 # Version of this playbook. Kept matched to the newest CHANGELOG.md version in
 # the change that adds that section; release.sh refuses to tag when this value
 # does not match the prompted release version.
-playbook_version: "13.2.0"
+playbook_version: "13.3.0"
 # Minimum previously applied playbook version required by this version.
 # ansible/version-gate.yml fails before any change when the machine's
 # recorded applied version is lower. Version 13.0.0 removes the one-time
@@ -60,6 +60,26 @@ crit_linux_amd64_sha256: "ba489abaf89f0402acf5a5ddd12305e43b72f4fef1586e429fb64d
 codex_project_doc_max_bytes: 1073741824
 claude_sandbox_enabled: true
 antigravity_sandbox_enabled: true
+# Paths permanently denied to Antigravity's file tools (and sandbox) via
+# permissions.deny read_file(...) rules, which implicitly also deny write_file.
+# Blocks Windows mounts (/mnt/c..z), cross-distro WSL mounts (/mnt/wsl,
+# /mnt/wslg), WSLg X11 sockets, WSL interop sockets, and host credentials.
+antigravity_sandbox_denied_paths:
+  - /mnt
+  - /run/WSL
+  - /tmp/.X11-unix
+  - "{{ ansible_env.HOME }}/.ssh"
+  - "{{ ansible_env.HOME }}/.gnupg"
+  - "{{ ansible_env.HOME }}/.config/gh/hosts.yml"
+# Commands permanently denied to Antigravity across all execution modes via
+# permissions.deny command(...) rules to block Windows and cross-distro WSL
+# invocation even if WSL interop is enabled or a command requests BypassSandbox.
+antigravity_sandbox_denied_commands:
+  - wsl
+  - wsl.exe
+  - cmd.exe
+  - powershell.exe
+  - pwsh.exe
 # AI assistant commands that should run through nono.sh when the launcher
 # wrapper finds nono.sh or nono.
 ai_assistants_nono_enabled_launchers:

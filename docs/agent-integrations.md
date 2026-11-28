@@ -22,11 +22,12 @@ global context path links to its own generated file:
   sandbox, including the managed writable roots.
 - OpenCode (`~/.config/opencode/AGENTS.md`) gets a summary of the managed
   `nono.sh` sandbox; see [nono.sh sandbox](nono-sandbox.md).
-- Antigravity (`~/.gemini/config/AGENTS.md`) gets the enabled state and managed
-  `write_file(...)` / `read_url(...)` permission allowances of its native
-  terminal sandbox, rendered from `antigravity_sandbox_enabled`,
-  `ai_assistants_sandbox_writable_roots`, and
-  `ai_assistants_sandbox_allowed_hosts`.
+- Antigravity (`~/.gemini/config/AGENTS.md`) gets the enabled state, managed
+  `write_file(...)` / `read_url(...)` permission allowances, and managed
+  `permissions.deny` rules of its native terminal sandbox, rendered from
+  `antigravity_sandbox_enabled`, `ai_assistants_sandbox_writable_roots`,
+  `ai_assistants_sandbox_allowed_hosts`, `antigravity_sandbox_denied_paths`,
+  and `antigravity_sandbox_denied_commands`.
 
 The sandbox sections reflect the Ansible variables at generation time. Rerun
 the playbook after editing the local file or changing the sandbox variables.
@@ -71,8 +72,9 @@ Context7 is configured consistently with Codex and OpenCode.
 servers disabled for normal Claude Code sessions. Claude Code upgrades itself;
 the playbook no longer manages a daily upgrade wrapper.
 
-Claude Code and Codex keep their native OS-level command sandboxes. This
-repository does not add a second `nono.sh` wrapper to `claude` or `codex`.
+Claude Code, Codex, and Antigravity keep their native OS-level command
+sandboxes. This repository does not add a second `nono.sh` wrapper to `claude`,
+`codex`, or `agy`.
 
 Repository-local PostToolUse hooks validate edited shell, Markdown, JSON, and
 YAML files. Inspect `.claude/settings.json` for the active definitions and
@@ -214,12 +216,33 @@ runtime; the playbook only handles initial installation.
 `~/.gemini/antigravity-cli/settings.json` while preserving unrelated user keys
 and user-added permission rules. It sets `enableTerminalSandbox` from
 `antigravity_sandbox_enabled`, sets `toolPermission` (`proceed-in-sandbox` when
-enabled, `request-review` when disabled), and reconciles managed
-`write_file(...)` and `read_url(...)` rules in `permissions.allow` from
-`ai_assistants_sandbox_writable_roots` and
-`ai_assistants_sandbox_allowed_hosts`. Previously managed rules are recorded in
+enabled, `request-review` when disabled), sets `allowNonWorkspaceAccess` to
+`false` when enabled, reconciles managed `write_file(...)` and `read_url(...)`
+rules in `permissions.allow` from `ai_assistants_sandbox_writable_roots` and
+`ai_assistants_sandbox_allowed_hosts`, and reconciles managed `read_file(...)`
+and `command(...)` rules in `permissions.deny` from
+`antigravity_sandbox_denied_paths` and `antigravity_sandbox_denied_commands`.
+Previously managed `allow` and `deny` rules are recorded in
 `~/.config/dev-setup/antigravity-managed-permissions.json` so user-managed
-`write_file` and `read_url` permissions are preserved when variables change.
+rules are preserved when variables change.
+
+Antigravity keeps its native `nsjail` Linux terminal sandbox instead of a
+`nono.sh` wrapper. `nono.sh` (Landlock) denies writes to
+`/proc/<pid>/{uid_map,setgroups}`, which prevents Antigravity's unprivileged
+user-namespace sandbox from initializing and causes `agy` to disable
+`enableTerminalSandbox`, `proceed-in-sandbox`, and `auto` mode. Inside `nsjail`,
+terminal commands already run in isolated mount, PID, and network namespaces
+with `/mnt/c`, `/mnt/wslg`, `/run/WSL`, and `~/.gemini/` config/state hidden
+and outbound HTTP restricted to `read_url(...)` domains. The managed
+`permissions.deny` rules extend that boundary across non-terminal file tools
+(`read_file`/`write_file`/`edit_file`) and commands in every mode to block
+Windows mounts (`/mnt`), cross-distro WSL mounts (`/mnt/wsl`, `/mnt/wslg`),
+WSLg X11 sockets (`/tmp/.X11-unix`), WSL interop sockets (`/run/WSL`), host
+credentials, and Windows/cross-distro launchers (`wsl`, `wsl.exe`, `cmd.exe`,
+`powershell.exe`, `pwsh.exe`). Pair this with `wsl_disable_interop: true`
+([WSL interop](wsl-interop.md)) for the distro-wide interop boundary covering
+unsandboxed host processes, hooks, MCP servers, and user-approved
+`BypassSandbox` commands.
 
 `scripts/merge-antigravity-mcps.sh` manages the shared HTTP MCP servers under
 `mcpServers` in `~/.gemini/config/mcp_config.json` while preserving user-managed

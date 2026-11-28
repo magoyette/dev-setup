@@ -109,8 +109,11 @@ report instead of failing with the raw policy error. Other pre-flight
 failures fall through to nono's report unchanged, and a sharing prompt
 accepted at runtime (with `--allow-cwd` disabled) is not pre-flighted.
 Everything after `--` is passed to the assistant, so the launcher cannot
-forward additional `nono` flags. Claude Code and Codex keep their native
-OS-level sandboxes and do not get a second `nono.sh` wrapper.
+forward additional `nono` flags. Claude Code, Codex, and Antigravity keep their
+native OS-level sandboxes and do not get a second `nono.sh` wrapper (on Linux,
+Landlock prevents Antigravity's `nsjail` unprivileged user namespaces from
+initializing, and native `nsjail` already isolates `/mnt`, `/run/WSL`, and
+networking; see [agent integrations](agent-integrations.md#antigravity)).
 
 Removing `WSL_INTEROP` and `WSLENV` only hides the easy Windows interop path:
 pathname Unix socket connections are not mediated on stock WSL2 kernels, so

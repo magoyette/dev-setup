@@ -35,6 +35,8 @@
     ANTIGRAVITY_SANDBOX_ENABLED: "{{ antigravity_sandbox_enabled | lower }}"
     ANTIGRAVITY_ALLOW_WRITE: "{{ ai_assistants_sandbox_writable_roots | to_json }}"
     ANTIGRAVITY_ALLOWED_HOSTS: "{{ ai_assistants_sandbox_allowed_hosts | default([]) | to_json }}"
+    ANTIGRAVITY_DENY_READ: "{{ antigravity_sandbox_denied_paths | default([]) | to_json }}"
+    ANTIGRAVITY_DENY_COMMANDS: "{{ antigravity_sandbox_denied_commands | default([]) | to_json }}"
     ANTIGRAVITY_MANAGED_PERMISSIONS_STATE: "{{ ansible_env.HOME }}/.config/dev-setup/antigravity-managed-permissions.json"
   register: antigravity_settings_merge
   changed_when: antigravity_settings_merge.rc == 2

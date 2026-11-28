@@ -14,6 +14,24 @@ URL template:
 https://github.com/magoyette/dev-setup/compare/vOLD_VERSION...vNEW_VERSION
 ```
 
+## [13.3.0] - 2026-11-28
+
+### Added
+
+- Harden Antigravity's native sandbox configuration with managed
+  `allowNonWorkspaceAccess: false` and `permissions.deny` rules
+  (`antigravity_sandbox_denied_paths` and `antigravity_sandbox_denied_commands`)
+  in `scripts/merge-antigravity-settings.sh`, blocking non-terminal file tools
+  and commands across all modes from accessing Windows mounts (`/mnt`),
+  cross-distro WSL mounts and sockets (`/mnt/wsl`, `/mnt/wslg`,
+  `/tmp/.X11-unix`), WSL interop sockets (`/run/WSL`), host credentials
+  (`~/.ssh`, `~/.gnupg`, `~/.config/gh/hosts.yml`), and Windows/cross-distro
+  WSL launchers (`wsl`, `wsl.exe`, `cmd.exe`, `powershell.exe`, `pwsh.exe`),
+  while preserving user-managed rules.
+- Include the managed Antigravity deny rules in the generated Antigravity
+  global context (`~/.gemini/config/AGENTS.md`) and document why Antigravity
+  keeps its native `nsjail` sandbox instead of a `nono.sh` wrapper.
+
 ## [13.2.0] - 2026-11-28
 
 ### Added
