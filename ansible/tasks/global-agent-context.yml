@@ -37,6 +37,14 @@
   vars:
     context_assistant: opencode
 
+- name: Generate global agent context for Antigravity
+  ansible.builtin.template:
+    src: global-agent-context.md.j2
+    dest: "{{ ansible_env.HOME }}/.config/dev-setup/global-agent-context.antigravity.md"
+    mode: "0600"
+  vars:
+    context_assistant: antigravity
+
 - name: Deploy global agent context for Claude Code
   ansible.builtin.file:
     src: "{{ ansible_env.HOME }}/.config/dev-setup/global-agent-context.claude-code.md"
@@ -61,5 +69,18 @@
   ansible.builtin.file:
     src: "{{ ansible_env.HOME }}/.config/dev-setup/global-agent-context.opencode.md"
     dest: "{{ ansible_env.HOME }}/.config/opencode/AGENTS.md"
+    state: link
+    force: true
+
+- name: Ensure Antigravity global config directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.gemini/config"
+    state: directory
+    mode: "0755"
+
+- name: Deploy global agent context for Antigravity
+  ansible.builtin.file:
+    src: "{{ ansible_env.HOME }}/.config/dev-setup/global-agent-context.antigravity.md"
+    dest: "{{ ansible_env.HOME }}/.gemini/config/AGENTS.md"
     state: link
     force: true

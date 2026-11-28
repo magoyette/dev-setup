@@ -43,6 +43,12 @@ Keep `playbook_version` in `ansible/defaults.yml` matched to the newest
 section sets `playbook_version` to that version, so the release step only
 verifies the match.
 
+Before creating a new version section, verify via git tags (`git tag -l`)
+whether the newest version in `CHANGELOG.md` has already been released. If no
+matching `vX.Y.Z` tag exists yet (the version is unreleased), ask the user
+whether the new changes should be added to that existing section (updating its
+date to today) rather than bumping to another version.
+
 Every user-facing changelog entry belongs under a concrete section formatted:
 
 ```text

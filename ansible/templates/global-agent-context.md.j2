@@ -177,3 +177,40 @@ inside the current repository is unaffected.
   unavailable on this kernel. Full details: `docs/nono-sandbox.md` in the
   dev-setup repository.
 {% endif %}
+{% if context_assistant == 'antigravity' %}
+{% if antigravity_sandbox_enabled %}
+
+## Antigravity Sandbox
+
+- The managed Antigravity terminal sandbox is enabled
+  (`antigravity_sandbox_enabled`, `enableTerminalSandbox: true`,
+  `toolPermission: "proceed-in-sandbox"`): terminal commands run inside
+  Antigravity's OS-level container (`nsjail` on Linux) with writes confined to
+  the workspace, temporary directories, and build caches.
+{% if writable_roots | length %}
+- Extra writable roots are permitted via managed `write_file(...)` rules
+  ({{ writable_roots | join(', ') }}).
+{% else %}
+- No extra writable roots are configured (`ai_assistants_sandbox_writable_roots`
+  is empty).
+{% endif %}
+{% if allowed_hosts | length %}
+- Outbound network access is disabled inside the terminal sandbox except for
+  the managed allowed hosts (`read_url(...)` rules for
+  {{ allowed_hosts | join(', ') }}).
+{% else %}
+- Outbound network access is disabled inside the terminal sandbox; no extra
+  allowed hosts are configured (`ai_assistants_sandbox_allowed_hosts` is empty).
+{% endif %}
+- When a command fails because of the sandbox, request approval to run it
+  outside the sandbox instead of retrying; `chmod` and `sudo` cannot bypass
+  OS-level denials.
+{% else %}
+
+## Antigravity Sandbox
+
+- The managed Antigravity terminal sandbox is disabled
+  (`antigravity_sandbox_enabled: false`, `enableTerminalSandbox: false`,
+  `toolPermission: "request-review"`).
+{% endif %}
+{% endif %}

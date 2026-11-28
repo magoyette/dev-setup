@@ -71,6 +71,7 @@ strategy, or given a daily/runtime updater.
 | Crit runtime binary | Daily updater through the Stow-managed `crit` wrapper | `crit/.local/bin/crit`, `crit/.local/bin/crit-auto-upgrade.sh` |
 | ccusage | Latest on playbook run: compares installed version to `npm view ccusage version` and installs `ccusage@latest` | `ansible/tasks/ccusage.yml` |
 | Claude Code | Self-updating: Claude Code upgrades itself | `ansible/tasks/claude-code.yml` |
+| Antigravity CLI | Self-updating: Antigravity CLI upgrades itself | `ansible/tasks/antigravity.yml` |
 | ccstatusline | Latest at invocation through `bunx ccstatusline@latest` alias | `ansible/tasks/claude-code.yml`, `scripts/merge-claude-settings.sh` |
 | humanizer skill | Upstream checkout: submodule updates with `git submodule update --remote --merge` | `.gitmodules`, `ansible/tasks/agent-skills.yml` |
 | agent-browser browsers and Linux dependencies | Repeated asset install through `agent-browser install --with-deps` | `ansible/tasks/agent-browser.yml` |
@@ -79,6 +80,7 @@ strategy, or given a daily/runtime updater.
 | zoxide | Install-only | `ansible/tasks/zoxide.yml` |
 | ansible-lint | Install-only through pipx | `ansible/tasks/ansible-lint.yml` |
 | Claude Code initial install | Install-only; Claude Code upgrades itself afterward | `ansible/tasks/claude-code.yml` |
+| Antigravity CLI initial install | Install-only; Antigravity CLI upgrades itself afterward | `ansible/tasks/antigravity.yml` |
 | Claude sandbox runtime | Install-only npm global | `ansible/tasks/claude-code.yml` |
 | Claude Code plugins | Install-only if the user-scoped plugin is missing | `ansible/tasks/claude-code.yml` |
 | Codex CLI | Install-only npm global | `ansible/tasks/codex.yml` |

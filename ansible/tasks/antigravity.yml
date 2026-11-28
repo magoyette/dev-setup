@@ -1,0 +1,64 @@
+---
+- name: Check if Antigravity CLI is installed
+  ansible.builtin.command: "{{ ansible_env.HOME }}/.local/bin/agy --version"
+  register: agy_check
+  failed_when: false
+  changed_when: false
+
+- name: Install Antigravity CLI
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --skip-path
+  args:
+    executable: /bin/bash
+    creates: "{{ ansible_env.HOME }}/.local/bin/agy"
+  when: agy_check.rc != 0
+
+- name: Ensure Antigravity config and hooks directories exist
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    mode: "{{ item.mode }}"
+  loop:
+    - path: "{{ ansible_env.HOME }}/.gemini/antigravity-cli"
+      mode: "0755"
+    - path: "{{ ansible_env.HOME }}/.gemini/config"
+      mode: "0755"
+    - path: "{{ ansible_env.HOME }}/.gemini/config/hooks"
+      mode: "0755"
+    - path: "{{ ansible_env.HOME }}/.config/dev-setup"
+      mode: "0700"
+
+- name: Merge Antigravity CLI settings for sandbox and permissions
+  ansible.builtin.command: "{{ playbook_dir }}/../scripts/merge-antigravity-settings.sh {{ ansible_env.HOME }}/.gemini/antigravity-cli/settings.json"
+  environment:
+    ANTIGRAVITY_SANDBOX_ENABLED: "{{ antigravity_sandbox_enabled | lower }}"
+    ANTIGRAVITY_ALLOW_WRITE: "{{ ai_assistants_sandbox_writable_roots | to_json }}"
+    ANTIGRAVITY_ALLOWED_HOSTS: "{{ ai_assistants_sandbox_allowed_hosts | default([]) | to_json }}"
+    ANTIGRAVITY_MANAGED_PERMISSIONS_STATE: "{{ ansible_env.HOME }}/.config/dev-setup/antigravity-managed-permissions.json"
+  register: antigravity_settings_merge
+  changed_when: antigravity_settings_merge.rc == 2
+  failed_when: antigravity_settings_merge.rc not in [0, 2]
+
+- name: Merge Antigravity MCP servers
+  ansible.builtin.command: "{{ playbook_dir }}/../scripts/merge-antigravity-mcps.sh {{ ansible_env.HOME }}/.gemini/config/mcp_config.json"
+  environment:
+    AI_ASSISTANTS_MCP_CATALOG: "{{ ai_assistants_mcp_catalog | to_json }}"
+    AI_ASSISTANTS_MCPS: "{{ ai_assistants_mcps | to_json }}"
+  register: antigravity_mcps_merge
+  changed_when: antigravity_mcps_merge.rc == 2
+  failed_when: antigravity_mcps_merge.rc not in [0, 2]
+
+- name: Deploy Antigravity hook scripts with stow
+  ansible.builtin.command: >
+    stow
+    --dir="{{ playbook_dir }}/.."
+    --target="{{ ansible_env.HOME }}"
+    antigravity
+  changed_when: false
+
+- name: Merge Antigravity hooks
+  ansible.builtin.command: "{{ playbook_dir }}/../scripts/merge-antigravity-hooks.sh {{ ansible_env.HOME }}/.gemini/config/hooks.json"
+  register: antigravity_hooks_merge
+  changed_when: antigravity_hooks_merge.rc == 2
+  failed_when: antigravity_hooks_merge.rc not in [0, 2]

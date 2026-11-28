@@ -78,6 +78,11 @@ For behavior, feature, fix, or configuration changes:
 - Update `docs/software-update-strategies.md` when managed software is added,
   removed, pinned, unpinned, moved to latest, or given an automatic updater.
 - Add a concise entry to a concrete versioned section in `CHANGELOG.md`.
+  Before creating a new version section, check git tags (`git tag -l`) to
+  verify whether the newest version in `CHANGELOG.md` has already been
+  released. If it is unreleased, ask the user whether to add the new changes
+  into that section (and update its date to today) instead of creating a new
+  version.
 - Set `playbook_version` in `ansible/defaults.yml` to match that section's
   version in the same change; the playbook version and the newest changelog
   version must never drift apart.
@@ -89,15 +94,15 @@ choosing a version bump or preparing a release.
 
 ## Review Agents
 
-Claude Code, Codex, and OpenCode can all run the project-scoped review
-agents. Ask the assistant to use the `completion-checklist` agent after a
-completed feature, fix, or configuration change, and the `ansible-reviewer`
+Claude Code, Codex, OpenCode, and Antigravity can all run the project-scoped
+review agents. Ask the assistant to use the `completion-checklist` agent after
+a completed feature, fix, or configuration change, and the `ansible-reviewer`
 agent when the change affects provisioning behavior or idempotency.
 
 The canonical definitions live in `.claude/agents/*.md`. OpenCode discovers
-them through `.opencode/agents/` symlinks, and the Codex TOML files under
-`.codex/agents/` point at the canonical Markdown, so edit the canonical files
-only. Keep the frontmatter limited to `name`, `description`, and `mode`;
+them through `.opencode/agents/` symlinks, while `.codex/agents/*.toml` and
+`.agents/agents/*/agent.md` point at the canonical Markdown, so edit the canonical
+files only. Keep the frontmatter limited to `name`, `description`, and `mode`;
 Claude-only fields such as `tools` make OpenCode silently drop the file, and
 multi-line descriptions must remain valid YAML (indent continuation lines) or
 both Claude Code and OpenCode skip the file.

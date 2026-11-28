@@ -33,7 +33,10 @@ Read CHANGELOG.md and check:
 - Is there a concrete versioned section (`## [X.Y.Z] - YYYY-MM-DD`) that covers the
   current change?
 - Are the changes NOT left only under `[Unreleased]`?
-- Does the version bump match the guidance in docs/development-workflow.md?
+- Does the version bump match the guidance in docs/development-workflow.md? If
+  the newest `CHANGELOG.md` section has no matching `vX.Y.Z` git tag
+  (unreleased), check whether the user wants new changes consolidated into it
+  with today's date rather than creating another version.
 - Does `playbook_version` in `ansible/defaults.yml` match the newest
   `CHANGELOG.md` version? Per AGENTS.md, the two are set together in the same
   change and must never drift apart.

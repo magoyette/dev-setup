@@ -68,11 +68,11 @@ Copy `ansible/vars.yml.example` into `vars.yml` and set your personal values:
 - `install_git_aliases`
   Install and manage this repo's Git aliases. Default: `true`. Set to `false` to skip Git alias management.
 - `ai_assistants_sandbox_writable_roots`
-  Extra writable roots for the sandboxes of Codex (`writable_roots`) and Claude Code (`sandbox.filesystem.allowWrite`). Default: `[]`.
+  Extra writable roots for the sandboxes of Codex (`writable_roots`), Claude Code (`sandbox.filesystem.allowWrite`), and Antigravity (`write_file(...)` rules in `~/.gemini/antigravity-cli/settings.json`). Default: `[]`.
 - `ai_assistants_sandbox_allowed_hosts`
-  Hosts allowed outbound network access in the Claude Code sandbox (`sandbox.network.allowedDomains`). Default to hosts needed by the agent skills.
+  Hosts allowed outbound network access in the Claude Code sandbox (`sandbox.network.allowedDomains`) and Antigravity terminal sandbox (`read_url(...)` rules in `~/.gemini/antigravity-cli/settings.json`). Default to hosts needed by the agent skills.
 - `ai_assistants_mcps`
-  MCP servers enabled globally in Claude Code, Codex, and OpenCode. Supported values are `context7` and `grep`. Default: `[context7, grep]`. Removing a value removes that managed MCP from all three assistants without affecting user-managed MCP servers.
+  MCP servers enabled globally in Claude Code, Codex, OpenCode, and Antigravity. Supported values are `context7` and `grep`. Default: `[context7, grep]`. Removing a value removes that managed MCP from all four assistants without affecting user-managed MCP servers.
 - OpenCode is launched through a managed `nono.sh` sandbox profile by
   default. Each sandbox launch gets a private `TMPDIR` under `/tmp`; tools must
   respect `TMPDIR` because the profile does not grant general `/tmp` access.
@@ -200,8 +200,8 @@ For global user-level context, Ansible combines
 [`global-agent-context.md`](global-agent-context.md) with the optional,
 gitignored `global-agent-context.local.md`, extends it with a sandbox section
 for each assistant, and deploys one generated file per assistant to
-`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and
-`~/.config/opencode/AGENTS.md`. The shared file is a concise list of the CLI
+`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`, and
+`~/.gemini/config/AGENTS.md`. The shared file is a concise list of the CLI
 tools installed by this setup that are useful for an AI agent and don't have an
 Agent Skill. It also carries runtime guidance for the pyenv-managed `python3`
 and `uv` workflow and hallucination reduction guidelines. Each assistant's
@@ -209,8 +209,10 @@ section tells it whether its sandbox is active and what it restricts: Claude
 Code reports the state of its managed sandbox (from `claude_sandbox_enabled`,
 `ai_assistants_sandbox_writable_roots`, and
 `ai_assistants_sandbox_allowed_hosts`), Codex reports the limits of its
-always-on native sandbox, and OpenCode summarizes the managed `nono.sh`
-sandbox.
+always-on native sandbox, OpenCode summarizes the managed `nono.sh`
+sandbox, and Antigravity reports its managed terminal sandbox settings
+(`antigravity_sandbox_enabled`, `ai_assistants_sandbox_writable_roots`, and
+`ai_assistants_sandbox_allowed_hosts`).
 
 The AI assistants playbook creates `global-agent-context.local.md` when it is
 absent. Add personal agent instructions there and rerun the playbook to append
@@ -231,15 +233,18 @@ to `false` before a launch to keep them. See
 
 This repository supports shared agent skills and agent-specific skills.
 
-- Shared skills for Claude Code, Codex, and OpenCode: `skills/` and
+- Shared skills for Claude Code, Codex, OpenCode, and Antigravity: `skills/` and
   `external-skills/`
 - Claude-only skills: `skills-claude/` and `external-skills-claude/`
 - Codex-targeted skills: `skills-codex/` and `external-skills-codex/`
+- Antigravity-only skills: `skills-antigravity/` and
+  `external-skills-antigravity/`
 
-Skills are symlinked into `~/.claude/skills/` and `~/.agents/skills/`, and
-provisioning removes broken symlinks left by deleted skills. The managed
-OpenCode sandbox profile grants read-only access to the symlink targets, so
-deployed skills resolve for OpenCode regardless of the launch directory.
+Skills are symlinked into `~/.claude/skills/`, `~/.agents/skills/`, and
+`~/.gemini/config/skills/`, and provisioning removes broken symlinks left by
+deleted skills. The managed OpenCode sandbox profile grants read-only access to
+the symlink targets, so deployed skills resolve for OpenCode regardless of the
+launch directory.
 
 See [Front-end agent hooks](docs/front-end-agent-hooks.md) for the project-local
 Impeccable installation and design-hook workflow.
@@ -314,13 +319,14 @@ Ansible is installed to run the playbooks. Stow is used by Ansible to manage the
 
 ### ai-assistants sub-playbook
 
+- [Antigravity CLI (`agy`)](https://antigravity.google/) : coding agent with sandboxing
 - [claude-code](https://github.com/anthropics/claude-code) : coding agent (with [sandboxing](https://code.claude.com/docs/en/sandboxing) enabled by default)
 - [ccstatusline](https://github.com/sirmalloc/ccstatusline) : Status line for Claude Code
 - [ccusage](https://ccusage.com/) : usage and cost reporting for Claude Code, Codex, and OpenCode; upgraded to the latest release on each playbook run; the `ocusage` alias runs `ccusage opencode` for quick OpenCode cost tracking with third-party subscriptions
 - [codex](https://github.com/openai/codex) : coding agent
 - [Crit](https://crit.md/) : browser-based review UI for AI agent output,
   integrated with Claude Code, Codex, and OpenCode; sharing is disabled
-- [Herdr](https://github.com/ogulcancelik/herdr) : terminal-native agent multiplexer with Claude Code, Codex, and OpenCode integrations; native agent session restore, the One Dark theme, and the `F12` prefix key (avoids Emacs's `C-b`) are enabled; upgraded to the latest release on each playbook run with a live handoff for running sessions
+- [Herdr](https://github.com/ogulcancelik/herdr) : terminal-native agent multiplexer with Claude Code, Codex, OpenCode, and Antigravity CLI integrations; native agent session restore, the One Dark theme, and the `F12` prefix key (avoids Emacs's `C-b`) are enabled; upgraded to the latest release on each playbook run with a live handoff for running sessions
 - [nono](https://nono.sh/) : OS-level sandbox used by the managed OpenCode launcher, with a strict managed profile
 - [OpenCode 2](https://opencode.ai/v2/docs/) : coding agent; authenticate once with `/connect`
 - [ast-grep](https://ast-grep.github.io/) : AST-based structural code search and rewrite
@@ -347,8 +353,8 @@ definitions, examples, and etymologies under CC BY-SA 3.0.
 
 ## Agent skills for AI Assistants
 
-Skills can be shared between Claude Code, Codex, and OpenCode, or specific
-to one of the AI assistants.
+Skills can be shared between Claude Code, Codex, OpenCode, and Antigravity, or
+specific to one of the AI assistants.
 
 ### magoyette/dev-setup skills
 
@@ -390,7 +396,7 @@ When both browser skills are installed, prefer `agent-browser` for general brows
 ## Shared MCP Servers
 
 The `ai_assistants_mcps` variable enables managed HTTP MCP servers globally in
-Claude Code, Codex, and OpenCode:
+Claude Code, Codex, OpenCode, and Antigravity:
 
 - [Context7](https://context7.com/) (`context7`) provides current,
   version-specific library documentation and code examples.
@@ -398,6 +404,6 @@ Claude Code, Codex, and OpenCode:
   GitHub repositories.
 
 The supported names and URLs are defined in `ansible/defaults.yml`. Removing a
-name from `ai_assistants_mcps` removes that managed MCP from all three
+name from `ai_assistants_mcps` removes that managed MCP from all four
 assistants on the next AI assistants playbook run. MCP servers added separately
 by the user are preserved.

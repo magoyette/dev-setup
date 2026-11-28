@@ -14,6 +14,28 @@ URL template:
 https://github.com/magoyette/dev-setup/compare/vOLD_VERSION...vNEW_VERSION
 ```
 
+## [13.2.0] - 2026-11-28
+
+### Added
+
+- Add Antigravity CLI (`agy`) provisioning to the AI assistants playbook,
+  including initial installation, Herdr `antigravity-cli` integration, and a
+  global `PostToolUse` file-validation hook (`validate-edited-files.sh`).
+- Configure Antigravity terminal sandbox and permissions
+  (`antigravity_sandbox_enabled`, `ai_assistants_sandbox_writable_roots`, and
+  `ai_assistants_sandbox_allowed_hosts`) in
+  `~/.gemini/antigravity-cli/settings.json` while preserving user-managed keys
+  and rules.
+- Reconcile shared `ai_assistants_mcps` servers into Antigravity's
+  `~/.gemini/config/mcp_config.json`, deploy Antigravity's global context file
+  to `~/.gemini/config/AGENTS.md`, and support Antigravity-only skill
+  directories (`skills-antigravity/` and `external-skills-antigravity/`) linked
+  into `~/.gemini/config/skills/` alongside shared `~/.agents/skills/`.
+- Make the project-scoped review agents (`ansible-reviewer` and
+  `completion-checklist`) available in Antigravity via thin pointer files under
+  `.agents/agents/*/agent.md` that reference the canonical `.claude/agents/*.md`
+  definitions without duplicating their prompts.
+
 ## [13.1.10] - 2026-11-01
 
 ### Fixed

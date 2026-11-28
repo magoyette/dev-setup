@@ -2,7 +2,7 @@
 # Version of this playbook. Kept matched to the newest CHANGELOG.md version in
 # the change that adds that section; release.sh refuses to tag when this value
 # does not match the prompted release version.
-playbook_version: "13.1.10"
+playbook_version: "13.2.0"
 # Minimum previously applied playbook version required by this version.
 # ansible/version-gate.yml fails before any change when the machine's
 # recorded applied version is lower. Version 13.0.0 removes the one-time
@@ -59,6 +59,7 @@ crit_version: "v0.16.1"
 crit_linux_amd64_sha256: "ba489abaf89f0402acf5a5ddd12305e43b72f4fef1586e429fb64dad799ef61a"
 codex_project_doc_max_bytes: 1073741824
 claude_sandbox_enabled: true
+antigravity_sandbox_enabled: true
 # AI assistant commands that should run through nono.sh when the launcher
 # wrapper finds nono.sh or nono.
 ai_assistants_nono_enabled_launchers:

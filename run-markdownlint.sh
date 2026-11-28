@@ -17,9 +17,11 @@ exec markdownlint-cli2 \
   '#.*/sdd/**' \
   '#claude/.claude' \
   '#external-skills' \
+  '#external-skills-antigravity' \
   '#external-skills-claude' \
   '#external-skills-codex' \
   '#skills' \
+  '#skills-antigravity' \
   '#skills-claude' \
   '#skills-codex' \
   '#global-agent-context.local.md'

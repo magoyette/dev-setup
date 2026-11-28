@@ -47,6 +47,20 @@
     recurse: false
   register: codex_own_skill_dirs
 
+- name: Find Antigravity-only external skills
+  ansible.builtin.find:
+    paths: "{{ playbook_dir }}/../external-skills-antigravity"
+    file_type: directory
+    recurse: false
+  register: antigravity_external_skill_dirs
+
+- name: Find Antigravity-only own skills
+  ansible.builtin.find:
+    paths: "{{ playbook_dir }}/../skills-antigravity"
+    file_type: directory
+    recurse: false
+  register: antigravity_own_skill_dirs
+
 - name: Build skill name lists for collision detection
   ansible.builtin.set_fact:
     shared_skill_names: >-
@@ -55,6 +69,8 @@
       {{ (claude_own_skill_dirs.files + claude_external_skill_dirs.files) | map(attribute='path') | map('basename') | list }}
     codex_only_skill_names: >-
       {{ (codex_own_skill_dirs.files + codex_external_skill_dirs.files) | map(attribute='path') | map('basename') | list }}
+    antigravity_only_skill_names: >-
+      {{ (antigravity_own_skill_dirs.files + antigravity_external_skill_dirs.files) | map(attribute='path') | map('basename') | list }}
 
 - name: Assert no shared/Claude-only skill name collisions
   ansible.builtin.assert:
@@ -70,6 +86,14 @@
     fail_msg: >-
       Skill name collision: the following names appear in both shared and Codex-only skill dirs:
       {{ shared_skill_names | intersect(codex_only_skill_names) | join(', ') }}.
+      Rename the skill in one of the directories to resolve the conflict.
+
+- name: Assert no shared/Antigravity-only skill name collisions
+  ansible.builtin.assert:
+    that: shared_skill_names | intersect(antigravity_only_skill_names) | length == 0
+    fail_msg: >-
+      Skill name collision: the following names appear in both shared and Antigravity-only skill dirs:
+      {{ shared_skill_names | intersect(antigravity_only_skill_names) | join(', ') }}.
       Rename the skill in one of the directories to resolve the conflict.
 
 - name: Create Claude Code skills directory
@@ -164,11 +188,49 @@
     state: absent
   loop: "{{ codex_own_skill_dirs.files }}"
 
+- name: Create Antigravity skills directory
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.gemini/config/skills"
+    state: directory
+    mode: "0755"
+
+- name: Link Antigravity-only skills to Antigravity skills directory
+  ansible.builtin.file:
+    src: "{{ item.path }}"
+    dest: "{{ ansible_env.HOME }}/.gemini/config/skills/{{ item.path | basename }}"
+    state: link
+  loop: "{{ antigravity_external_skill_dirs.files + antigravity_own_skill_dirs.files }}"
+
+- name: Remove Antigravity-only skills from Claude Code and shared skill directories
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/{{ item[1] }}/{{ item[0].path | basename }}"
+    state: absent
+  loop: "{{ (antigravity_external_skill_dirs.files + antigravity_own_skill_dirs.files) | product(['.claude/skills', '.agents/skills']) | list }}"
+  loop_control:
+    label: "{{ item[1] }}/{{ item[0].path | basename }}"
+
+- name: Remove non-Antigravity-only skills from Antigravity skills directory
+  ansible.builtin.file:
+    path: "{{ ansible_env.HOME }}/.gemini/config/skills/{{ item.path | basename }}"
+    state: absent
+  loop: >-
+    {{
+      external_skill_dirs.files
+      + own_skill_dirs.files
+      + claude_external_skill_dirs.files
+      + claude_own_skill_dirs.files
+      + codex_external_skill_dirs.files
+      + codex_own_skill_dirs.files
+    }}
+  loop_control:
+    label: "{{ item.path | basename }}"
+
 - name: Find agent skill symlinks
   ansible.builtin.find:
     paths:
       - "{{ ansible_env.HOME }}/.agents/skills"
       - "{{ ansible_env.HOME }}/.claude/skills"
+      - "{{ ansible_env.HOME }}/.gemini/config/skills"
     file_type: link
     recurse: false
   register: agent_skill_links

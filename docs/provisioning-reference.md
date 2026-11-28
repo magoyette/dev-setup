@@ -214,6 +214,8 @@ When adding a Stow package:
   `scripts/merge-codex-mcps.sh`
 - OpenCode: `ansible/tasks/opencode.yml` and
   `scripts/merge-opencode-config.sh`
+- Antigravity: `ansible/tasks/antigravity.yml` and merge scripts named
+  `merge-antigravity-*`
 - Crit: `ansible/tasks/crit.yml` and `scripts/merge-crit-config.sh`
 - Herdr: `ansible/tasks/herdr.yml`
 - Skills: `ansible/tasks/agent-skills.yml` and skill download scripts
