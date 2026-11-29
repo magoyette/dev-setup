@@ -16,7 +16,6 @@ ai_assistants_sandbox_allowed_hosts:
   - ab.chatgpt.com
 ai_assistants_mcps:
   - context7
-  - grep
 # Opt-in: disable Windows interop for this distribution. Requires wsl --shutdown
 # after provisioning; see docs/wsl-interop.md for the impact analysis.
 wsl_disable_interop: false

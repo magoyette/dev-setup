@@ -266,7 +266,9 @@ so the review logic has a single source; see [Review Agents](#review-agents).
 `ai_assistants_mcp_catalog` in `ansible/defaults.yml` defines the supported
 shared HTTP MCP servers. The user-configurable `ai_assistants_mcps` list enables
 or removes those managed names across Claude Code, Codex, OpenCode, and
-Antigravity. Reconciliation is authoritative only for names in the catalog;
+Antigravity. `ai_assistants_retired_mcps` lists previously managed MCP server
+names removed during upgrade reconciliation (such as `grep`). Reconciliation is
+authoritative only for names in the catalog and `ai_assistants_retired_mcps`;
 unrelated user-managed MCP servers are preserved.
 
 ## Hunk, Crit, And Herdr

@@ -19,12 +19,16 @@ fi
 
 mcp_catalog="${AI_ASSISTANTS_MCP_CATALOG:-}"
 enabled_mcps="${AI_ASSISTANTS_MCPS:-[]}"
+retired_mcps="${AI_ASSISTANTS_RETIRED_MCPS:-}"
 
 if [[ -z "$mcp_catalog" ]]; then
   mcp_catalog='{}'
 fi
+if [[ -z "$retired_mcps" ]]; then
+  retired_mcps='[]'
+fi
 
-managed_pattern="$(jq -r 'keys | map(gsub("[][.^$*+?(){}|\\\\]"; "\\\\&")) | join("|")' <<<"$mcp_catalog")"
+managed_pattern="$(jq -r --argjson retired "$retired_mcps" '((keys + $retired) | unique) | map(gsub("[][.^$*+?(){}|\\\\]"; "\\\\&")) | join("|")' <<<"$mcp_catalog")"
 
 awk -v managed_pattern="$managed_pattern" '
   /^\[/ {

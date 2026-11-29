@@ -44,12 +44,22 @@ test("V2 merge preserves unrelated config and plugin order, reconciles MCPs, and
       plugin: ["z-first", ["a-second", { custom: true }], "./plugins/crit.ts"],
       mcp: {
         managed: { type: "remote", url: "https://old.invalid" },
+        retired_legacy: { type: "remote", url: "https://retired.invalid" },
         other: { type: "local", command: ["custom-server"] },
-        servers: { managed: { type: "remote", url: "https://old-native.invalid" }, native: { type: "local", command: ["native-server"] } },
+        servers: {
+          managed: { type: "remote", url: "https://old-native.invalid" },
+          retired_native: { type: "remote", url: "https://retired-native.invalid" },
+          native: { type: "local", command: ["native-server"] },
+        },
         timeout: { execution: 1234 },
       },
     }));
-    const env = { ...process.env, AI_ASSISTANTS_MCP_CATALOG: JSON.stringify({ managed: { url: "https://new.invalid" } }), AI_ASSISTANTS_MCPS: '["managed"]' };
+    const env = {
+      ...process.env,
+      AI_ASSISTANTS_MCP_CATALOG: JSON.stringify({ managed: { url: "https://new.invalid" } }),
+      AI_ASSISTANTS_MCPS: '["managed"]',
+      AI_ASSISTANTS_RETIRED_MCPS: '["retired_legacy", "retired_native"]',
+    };
     const merge = () => spawnSync("bash", [`${root}/scripts/merge-opencode-config.sh`, path], { env, encoding: "utf8" });
     assert.equal(merge().status, 2);
     const config = JSON.parse(readFileSync(path));
@@ -61,7 +71,9 @@ test("V2 merge preserves unrelated config and plugin order, reconciles MCPs, and
     assert.equal(config.lsp, undefined);
     assert.equal(config.permission, undefined);
     assert.equal(config.mcp.managed, undefined);
+    assert.equal(config.mcp.retired_legacy, undefined);
     assert.equal(config.mcp.servers.managed.url, "https://new.invalid");
+    assert.equal(config.mcp.servers.retired_native, undefined);
     assert.equal(config.mcp.other.command[0], "custom-server");
     assert.equal(config.mcp.servers.native.command[0], "native-server");
     assert.equal(config.mcp.timeout.execution, 1234);

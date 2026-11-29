@@ -22,13 +22,17 @@ fi
 
 mcp_catalog="${AI_ASSISTANTS_MCP_CATALOG:-}"
 enabled_mcps="${AI_ASSISTANTS_MCPS:-[]}"
+retired_mcps="${AI_ASSISTANTS_RETIRED_MCPS:-}"
 
 if [[ -z "$mcp_catalog" ]]; then
   mcp_catalog='{}'
 fi
+if [[ -z "$retired_mcps" ]]; then
+  retired_mcps='[]'
+fi
 
-jq --argjson catalog "$mcp_catalog" --argjson enabled "$enabled_mcps" '
-  def managed_names: $catalog | keys;
+jq --argjson catalog "$mcp_catalog" --argjson enabled "$enabled_mcps" --argjson retired "$retired_mcps" '
+  def managed_names: (($catalog | keys) + $retired) | unique;
   def ensure_plugin($plugin):
     (((.plugins // []) + (.plugin // []))
       | map(if type == "array" then {package: .[0], options: .[1]} else . end)

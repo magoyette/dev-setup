@@ -76,7 +76,7 @@ Copy `ansible/vars.yml.example` into `vars.yml` and set your personal values:
 - `antigravity_sandbox_denied_commands`
   Commands permanently denied to Antigravity across all execution modes via `permissions.deny` `command(...)` rules. Defaults to `wsl`, `wsl.exe`, `cmd.exe`, `powershell.exe`, and `pwsh.exe`.
 - `ai_assistants_mcps`
-  MCP servers enabled globally in Claude Code, Codex, OpenCode, and Antigravity. Supported values are `context7` and `grep`. Default: `[context7, grep]`. Removing a value removes that managed MCP from all four assistants without affecting user-managed MCP servers.
+  MCP servers enabled globally in Claude Code, Codex, OpenCode, and Antigravity. Supported value: `context7`. Default: `[context7]`. Removing a value removes that managed MCP from all four assistants without affecting user-managed MCP servers.
 - OpenCode is launched through a managed `nono.sh` sandbox profile by
   default. Each sandbox launch gets a private `TMPDIR` under `/tmp`; tools must
   respect `TMPDIR` because the profile does not grant general `/tmp` access.
@@ -405,8 +405,6 @@ Claude Code, Codex, OpenCode, and Antigravity:
 
 - [Context7](https://context7.com/) (`context7`) provides current,
   version-specific library documentation and code examples.
-- [Grep by Vercel](https://grep.app/) (`grep`) searches code across public
-  GitHub repositories.
 
 The supported names and URLs are defined in `ansible/defaults.yml`. Removing a
 name from `ai_assistants_mcps` removes that managed MCP from all four

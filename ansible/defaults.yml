@@ -2,7 +2,7 @@
 # Version of this playbook. Kept matched to the newest CHANGELOG.md version in
 # the change that adds that section; release.sh refuses to tag when this value
 # does not match the prompted release version.
-playbook_version: "13.3.0"
+playbook_version: "14.0.0"
 # Minimum previously applied playbook version required by this version.
 # ansible/version-gate.yml fails before any change when the machine's
 # recorded applied version is lower. Version 13.0.0 removes the one-time
@@ -104,10 +104,11 @@ wsl_disable_interop: false
 ai_assistants_mcp_catalog:
   context7:
     url: https://mcp.context7.com/mcp
-  grep:
-    url: https://mcp.grep.app
 ai_assistants_mcps:
   - context7
+# Retired managed MCP names removed from assistant configs on upgrade without
+# being valid in ai_assistants_mcps.
+ai_assistants_retired_mcps:
   - grep
 codex_status_line:
   - model-with-reasoning

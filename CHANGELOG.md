@@ -14,6 +14,17 @@ URL template:
 https://github.com/magoyette/dev-setup/compare/vOLD_VERSION...vNEW_VERSION
 ```
 
+## [14.0.0] - 2026-11-28
+
+### Removed
+
+- Remove the `grep` ([Grep by Vercel](https://grep.app/)) MCP server from
+  `ai_assistants_mcp_catalog` and the default `ai_assistants_mcps` list.
+  Remove `grep` from `ai_assistants_mcps` in `ansible/vars.yml` if present.
+  The next `ai-assistants` sub-playbook run removes the retired `grep` MCP
+  server from Claude Code, Codex, OpenCode, and Antigravity while preserving
+  unrelated user-managed MCP servers.
+
 ## [13.3.0] - 2026-11-28
 
 ### Added
