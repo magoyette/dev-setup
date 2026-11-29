@@ -14,6 +14,17 @@ URL template:
 https://github.com/magoyette/dev-setup/compare/vOLD_VERSION...vNEW_VERSION
 ```
 
+## [14.0.1] - 2026-11-28
+
+### Changed
+
+- Include `{{ ansible_env.HOME }}/.crit` in the example
+  `ai_assistants_sandbox_writable_roots` list in `ansible/vars.yml.example` so
+  new setups allow Crit to write review data and session locks inside the
+  Claude Code, Codex, and Antigravity sandboxes. Existing setups with a
+  custom `ansible/vars.yml` should add `{{ ansible_env.HOME }}/.crit` to
+  `ai_assistants_sandbox_writable_roots` if it is not already present.
+
 ## [14.0.0] - 2026-11-28
 
 ### Removed

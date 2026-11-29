@@ -9,7 +9,8 @@ delta_syntax_theme: "OneHalfDark"
 hunk_theme: "one-dark-pro"
 ccstatusline_theme: "onedark"
 install_git_aliases: true
-ai_assistants_sandbox_writable_roots: []
+ai_assistants_sandbox_writable_roots:
+  - "{{ ansible_env.HOME }}/.crit"
 ai_assistants_sandbox_allowed_hosts:
   # Whitelist ChatGPT for Claude Code Codex skills
   - chatgpt.com

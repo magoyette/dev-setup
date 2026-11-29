@@ -302,9 +302,11 @@ after installing Crit's integration; its shared helper and skills are retained.
 Crit's review daemon writes its session locks and review data under its data
 root `~/.crit` and merges the global settings file `~/.crit.config.json`. The
 managed OpenCode nono profile grants the data root read/write and the settings
-file read-only, so the Crit review skill runs natively inside sandboxed
-sessions. The `crit` wrapper's repository target stays ungranted because its
-daily upgrade check writes outside the sandbox; sandboxed sessions invoke
+file read-only, and `ansible/vars.yml.example` includes `~/.crit` in
+`ai_assistants_sandbox_writable_roots` for Claude Code, Codex, and Antigravity,
+so the Crit review skill runs natively inside sandboxed sessions. The `crit`
+wrapper's repository target stays ungranted in OpenCode because its daily
+upgrade check writes outside the sandbox; sandboxed OpenCode sessions invoke
 `crit-bin` directly with `CRIT_NO_UPDATE_CHECK=1` and `--no-open`, relaying the
 printed review URL instead of opening the user's browser.
 

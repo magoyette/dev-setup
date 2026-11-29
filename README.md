@@ -68,7 +68,7 @@ Copy `ansible/vars.yml.example` into `vars.yml` and set your personal values:
 - `install_git_aliases`
   Install and manage this repo's Git aliases. Default: `true`. Set to `false` to skip Git alias management.
 - `ai_assistants_sandbox_writable_roots`
-  Extra writable roots for the sandboxes of Codex (`writable_roots`), Claude Code (`sandbox.filesystem.allowWrite`), and Antigravity (`write_file(...)` rules in `~/.gemini/antigravity-cli/settings.json`). Default: `[]`.
+  Extra writable roots for the sandboxes of Codex (`writable_roots`), Claude Code (`sandbox.filesystem.allowWrite`), and Antigravity (`write_file(...)` rules in `~/.gemini/antigravity-cli/settings.json`). Defaults to `[~/.crit]` (`{{ ansible_env.HOME }}/.crit` in `ansible/vars.yml.example`) so Crit can write review data and session locks inside sandboxed sessions.
 - `ai_assistants_sandbox_allowed_hosts`
   Hosts allowed outbound network access in the Claude Code sandbox (`sandbox.network.allowedDomains`) and Antigravity terminal sandbox (`read_url(...)` rules in `~/.gemini/antigravity-cli/settings.json`). Default to hosts needed by the agent skills.
 - `antigravity_sandbox_denied_paths`
