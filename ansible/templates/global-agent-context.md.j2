@@ -227,4 +227,15 @@ inside the current repository is unaffected.
   modes via managed `permissions.deny` `command(...)` rules:
   {{ antigravity_denied_commands | join(', ') }}.
 {% endif %}
+
+## Antigravity Command Approvals
+
+- Keep commands that require user approval (`BypassSandbox: true`, host access,
+  or `request-review` mode) short and single-line so the full command is visible
+  in the CLI confirmation prompt without clipping.
+- Never pass multi-line commands or inline scripts (`node -e`, `python3 -c`,
+  `sh -c`, or long `&&` chains) when requesting approval. Write the script to a
+  file first (for example in the conversation scratch directory or a project
+  script), share a clickable `file://` link for review, and request approval to
+  run that file path instead.
 {% endif %}

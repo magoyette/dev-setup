@@ -27,7 +27,8 @@ global context path links to its own generated file:
   `permissions.deny` rules of its native terminal sandbox, rendered from
   `antigravity_sandbox_enabled`, `ai_assistants_sandbox_writable_roots`,
   `ai_assistants_sandbox_allowed_hosts`, `antigravity_sandbox_denied_paths`,
-  and `antigravity_sandbox_denied_commands`.
+  and `antigravity_sandbox_denied_commands`, plus command-approval formatting
+  guidance across all modes.
 
 The sandbox sections reflect the Ansible variables at generation time. Rerun
 the playbook after editing the local file or changing the sandbox variables.

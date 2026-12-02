@@ -14,6 +14,15 @@ URL template:
 https://github.com/magoyette/dev-setup/compare/vOLD_VERSION...vNEW_VERSION
 ```
 
+## [14.0.2] - 2026-12-01
+
+### Added
+
+- Add an `Antigravity Command Approvals` section to the generated Antigravity
+  global context (`~/.gemini/config/AGENTS.md`) to keep commands requiring
+  user approval short and single-line and to write multi-line scripts to a
+  reviewable file rather than using inline scripts or long `&&` chains.
+
 ## [14.0.1] - 2026-11-28
 
 ### Changed

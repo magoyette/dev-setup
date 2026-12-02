@@ -217,7 +217,7 @@ always-on native sandbox, OpenCode summarizes the managed `nono.sh`
 sandbox, and Antigravity reports its managed terminal sandbox settings
 (`antigravity_sandbox_enabled`, `ai_assistants_sandbox_writable_roots`,
 `ai_assistants_sandbox_allowed_hosts`, `antigravity_sandbox_denied_paths`, and
-`antigravity_sandbox_denied_commands`).
+`antigravity_sandbox_denied_commands`) plus command-approval formatting guidance.
 
 The AI assistants playbook creates `global-agent-context.local.md` when it is
 absent. Add personal agent instructions there and rerun the playbook to append
